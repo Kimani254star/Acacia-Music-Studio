@@ -1,0 +1,180 @@
+:root {
+  --app-font: 'Inter', sans-serif;
+  --bg-app: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --border-color: #e2e8f0;
+  --accent: #84cc16;
+  --accent-text: #0f172a;
+  --dot-empty: #e2e8f0;
+  --dot-active: #65a30d;
+  /* Legacy aliases mapped to new tokens */
+  --bg-obsidian: var(--bg-app);
+  --bg-panel: var(--bg-surface);
+  --bg-elevated: var(--bg-subtle);
+  --border-hairline: var(--border-color);
+  --accent-lime: var(--accent);
+  --accent-lime-text: #3f6212;
+  --text-primary: var(--text-main);
+  --text-secondary: var(--text-muted);
+  --scroll-thumb: #cbd5e1;
+  --scroll-hover: #94a3b8;
+}
+html.dark {
+  --bg-app: #09090b;
+  --bg-surface: #111113;
+  --bg-subtle: #1a1a1f;
+  --text-main: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --border-color: #27272a;
+  --accent: #d4f642;
+  --accent-text: #09090b;
+  --dot-empty: #27272a;
+  --dot-active: #d4f642;
+  /* Legacy aliases mapped to new tokens */
+  --bg-obsidian: var(--bg-app);
+  --bg-panel: var(--bg-surface);
+  --bg-elevated: var(--bg-subtle);
+  --border-hairline: var(--border-color);
+  --accent-lime: var(--accent);
+  --accent-lime-text: var(--accent);
+  --text-primary: var(--text-main);
+  --text-secondary: var(--text-muted);
+  --scroll-thumb: #27272a;
+  --scroll-hover: #3f3f46;
+}
+* { box-sizing: border-box; }
+html, body, body *:not(.fa):not(.fas):not(.far):not(.fab):not(svg):not(path) {
+  font-family: var(--app-font) !important;
+}
+html, body {
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+/* Adaptive light mode overrides for hardcoded dark utility classes */
+html:not(.dark) .text-white { color: var(--text-main) !important; }
+html:not(.dark) .text-zinc-100 { color: var(--text-main) !important; }
+html:not(.dark) .text-zinc-200 { color: #1e293b !important; }
+html:not(.dark) .text-zinc-300 { color: #334155 !important; }
+html:not(.dark) .text-zinc-400 { color: var(--text-muted) !important; }
+html:not(.dark) .text-zinc-500 { color: #64748b !important; }
+html:not(.dark) .text-zinc-600 { color: #94a3b8 !important; }
+html:not(.dark) .text-lime-accent { color: #3f6212 !important; }
+html:not(.dark) .bg-white { background-color: #0f172a !important; color: #ffffff !important; }
+html:not(.dark) .bg-lime-accent { background-color: var(--accent) !important; color: var(--accent-text) !important; }
+html:not(.dark) .bg-lime-accent.text-black,
+html:not(.dark) .text-black { color: var(--accent-text) !important; }
+html:not(.dark) .bg-white.text-black { background-color: #0f172a !important; color: #ffffff !important; }
+html:not(.dark) .bg-white.hover\:bg-lime-accent:hover { background-color: var(--accent) !important; color: var(--accent-text) !important; }
+html:not(.dark) .step-on { background: var(--accent) !important; border-color: #65a30d !important; box-shadow: 0 0 8px rgba(101, 163, 13, 0.35); }
+html:not(.dark) input,
+html:not(.dark) select { color: var(--text-main); }
+html:not(.dark) .bg-obsidian\/95 { background-color: rgba(255, 255, 255, 0.94) !important; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-obsidian); }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+
+/* Dot matrix chart */
+.dot-cell { transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease; }
+.chart-col:hover .dot-cell.active {
+  background-color: var(--accent-lime) !important;
+  box-shadow: 0 0 8px rgba(163, 230, 53, 0.6);
+}
+.chart-col:hover .dot-col-tooltip { opacity: 1; transform: translateY(-4px); }
+
+/* Vertical range faders */
+input[type="range"].mixer-fader {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 112px;
+  height: 6px;
+  background: var(--border-hairline);
+  border-radius: 999px;
+  outline: none;
+  transform: rotate(-90deg);
+}
+input[type="range"].mixer-fader::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 24px;
+  border-radius: 4px;
+  background: var(--accent-lime);
+  border: 2px solid var(--bg-obsidian);
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(163, 230, 53, 0.45);
+}
+input[type="range"].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  background: var(--border-hairline);
+  border-radius: 999px;
+  outline: none;
+}
+input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: var(--accent-lime);
+  cursor: pointer;
+  border: 2px solid var(--bg-obsidian);
+}
+
+/* Sequencer step active glow */
+.step-on {
+  background: #d4f642 !important;
+  border-color: #d4f642 !important;
+  box-shadow: 0 0 10px rgba(212, 246, 66, 0.35);
+}
+.step-playhead {
+  outline: 2px solid rgba(15, 23, 42, 0.75);
+  outline-offset: 1px;
+}
+html.dark .step-playhead {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+@keyframes meterPulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+.meter-bar-pulse { animation: meterPulse 1.6s ease-in-out infinite; }
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.toast-enter { animation: toastIn 0.2s ease-out forwards; }
+
+/* Piano Keyboard Styling */
+.piano-key-white {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  transition: background 0.06s, transform 0.06s;
+}
+html.dark .piano-key-white {
+  background: linear-gradient(180deg, #f4f4f5 0%, #d4d4d8 100%);
+  border: 1px solid #27272a;
+  color: #18181b;
+}
+.piano-key-white.active, .piano-key-white:active {
+  background: #bef264 !important;
+  transform: translateY(2px);
+  box-shadow: inset 0 -2px 6px rgba(101, 163, 13, 0.35);
+}
+.piano-key-black {
+  background: linear-gradient(180deg, #18181b 0%, #09090b 100%);
+  border: 1px solid #27272a;
+  color: #a1a1aa;
+  z-index: 10;
+  transition: background 0.06s, transform 0.06s;
+}
+.piano-key-black.active, .piano-key-black:active {
+  background: #a3e635 !important;
+  color: #09090b !important;
+  transform: translateY(2px);
+}

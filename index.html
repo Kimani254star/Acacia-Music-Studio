@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Acacia Music" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <title>ACACIA MUSIC STUDIO — Production Workstation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Lato:wght@400;700&family=Merriweather:wght@400;700&family=Montserrat:wght@400;500;600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Serif:wght@400;700&family=Nunito:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=Playfair+Display:wght@400;600;700&family=Poppins:wght@400;500;600;700&family=Quicksand:wght@400;600;700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['var(--app-font, Inter)', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: 'var(--bg-obsidian)',
+            panel: 'var(--bg-panel)',
+            elevated: 'var(--bg-elevated)',
+            hairline: 'var(--border-hairline)',
+            lime: {
+              accent: 'var(--accent-lime)',
+              glow: 'rgba(163, 230, 53, 0.22)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body class="min-h-screen bg-obsidian text-zinc-100 antialiased selection:bg-lime-accent selection:text-black">
+
+  <!-- ================= LOGIN GATE OVERLAY ================= -->
+  <div id="loginGate" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
+    <div class="relative w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 rounded-2xl overflow-hidden border border-hairline bg-panel shadow-2xl">
+      <!-- Close / Quick Skip (optional preview access) -->
+      <button onclick="dismissLoginGate()" title="Continue to Studio" class="absolute top-4 right-4 z-20 flex h-8 w-8 items-center justify-center rounded-full text-zinc-500 hover:bg-elevated hover:text-white transition cursor-pointer">✕</button>
+
+      <!-- Left Decorative Brand Panel (App Accent Color Theme) -->
+      <div class="relative md:col-span-6 overflow-hidden p-8 sm:p-10 flex flex-col justify-between min-h-[260px] md:min-h-[480px]"
+           style="background: linear-gradient(145deg, #18181b 0%, #09090b 65%, #1a2e05 100%);">
+        <!-- Decorative soft glowing orbs matching app lime accent -->
+        <div class="pointer-events-none absolute -bottom-16 -right-12 h-56 w-56 rounded-full opacity-35 blur-2xl"
+             style="background: radial-gradient(circle, var(--accent) 0%, transparent 70%);"></div>
+        <div class="pointer-events-none absolute -bottom-20 -left-16 h-52 w-52 rounded-full opacity-25 blur-xl"
+             style="background: radial-gradient(circle, #a3e635 0%, transparent 70%);"></div>
+        <div class="pointer-events-none absolute top-1/2 right-8 h-28 w-28 rounded-full border border-lime-accent/20 bg-gradient-to-br from-lime-accent/15 to-transparent"></div>
+
+        <!-- Brand Mark -->
+        <div class="relative z-10 flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-lime-accent text-black font-bold text-base shadow-lg">M</div>
+          <div>
+            <div class="text-sm font-bold tracking-tight text-white">ACACIA MUSIC STUDIO</div>
+            <div class="text-[10px] font-mono text-zinc-400">PRODUCTION WORKSTATION</div>
+          </div>
+        </div>
+
+        <!-- Welcome Copy -->
+        <div class="relative z-10 my-8 space-y-3">
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">Welcome back</h2>
+          <p class="text-sm font-semibold text-lime-accent">Your whole studio, in one place</p>
+          <p class="text-xs text-zinc-300 leading-relaxed max-w-xs">
+            Sessions, DAW sequencer, mastering rack, M-Pesa invoicing and vocal takes stay right where you left them. Sign in and carry on.
+          </p>
+        </div>
+
+        <div class="relative z-10 text-[10px] font-mono text-zinc-500">
+          v4.8 · NAIROBI HQ · SECURE CONSOLE
+        </div>
+      </div>
+
+      <!-- Right Login Form Panel -->
+      <div class="md:col-span-6 p-8 sm:p-10 flex flex-col justify-center bg-panel">
+        <h3 id="authTitle" class="text-xl font-bold text-white mb-6">Login</h3>
+        <form onsubmit="handleLoginSubmit(event)" class="space-y-4 text-sm">
+          <div>
+            <input id="loginEmail" type="email" required autocomplete="email" placeholder="Email address"
+              class="w-full rounded-lg border border-hairline bg-obsidian px-4 py-3 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:border-lime-accent focus:outline-none transition" />
+          </div>
+          <div id="signupFields" class="hidden space-y-4">
+            <input id="loginName" type="text" autocomplete="name" placeholder="Your full name"
+              class="w-full rounded-lg border border-hairline bg-obsidian px-4 py-3 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:border-lime-accent focus:outline-none transition" />
+            <input id="loginStudio" type="text" placeholder="Studio / Company Name"
+              class="w-full rounded-lg border border-hairline bg-obsidian px-4 py-3 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:border-lime-accent focus:outline-none transition" />
+            <select id="loginRole"
+              class="w-full rounded-lg border border-hairline bg-obsidian px-4 py-3 text-xs sm:text-sm text-white focus:border-lime-accent focus:outline-none cursor-pointer transition">
+              <option value="Lead Engineer">Admin / Lead Engineer</option>
+              <option value="Producer">Producer / Beatmaker</option>
+              <option value="Artist">Artist / Client</option>
+              <option value="Manager">Studio Manager</option>
+            </select>
+          </div>
+          <div>
+            <input id="loginPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Password"
+              class="w-full rounded-lg border border-hairline bg-obsidian px-4 py-3 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:border-lime-accent focus:outline-none transition" />
+          </div>
+          <button id="authSubmit" type="submit"
+            class="w-full rounded-lg bg-lime-accent hover:opacity-90 py-3 text-xs sm:text-sm font-bold text-black shadow-md transition cursor-pointer">
+            Login
+          </button>
+          <div class="pt-1 flex items-center justify-between text-xs">
+            <button type="button" onclick="forgotPassword()" class="text-lime-accent hover:underline cursor-pointer">
+              Forgot Password?
+            </button>
+            <button id="authSwitch" type="button" onclick="setAuthMode(authMode === 'in' ? 'up' : 'in')" class="text-zinc-400 hover:text-lime-accent cursor-pointer">New here? Create an account</button>
+          </div>
+          <button id="install-btn" type="button" class="hidden w-full rounded-lg border border-hairline py-2.5 text-xs font-semibold text-lime-accent hover:bg-elevated transition cursor-pointer">Install app</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div class="flex min-h-screen w-full relative pb-24 lg:pb-20">
+
+    <!-- 1. Narrow Icon Rail (sm+) -->
+    <aside class="hidden sm:flex w-14 shrink-0 flex-col items-center justify-between border-r border-hairline bg-obsidian py-4 sticky top-0 h-screen z-30">
+      <div class="flex flex-col items-center gap-3.5">
+        <button onclick="navigate('Overview')" title="Acacia Music Studio" class="flex h-9 w-9 items-center justify-center rounded-xl border border-hairline bg-elevated text-lime-accent hover:border-lime-accent/60 transition">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </button>
+        <div class="h-px w-6 bg-hairline"></div>
+        <button data-rail="Overview" onclick="navigate('Overview')" title="Overview" class="rail-btn flex h-9 w-9 items-center justify-center rounded-lg bg-elevated text-lime-accent border border-hairline transition">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+        </button>
+        <button data-rail="Sessions" onclick="navigate('Sessions')" title="DAW & Beat Maker" class="rail-btn flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:text-white hover:bg-elevated border border-transparent transition">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20M7 7v10M17 7v10"/></svg>
+        </button>
+        <button data-rail="Approvals" onclick="navigate('Approvals')" title="Approvals Queue" class="rail-btn flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:text-white hover:bg-elevated border border-transparent transition">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </button>
+        <button data-rail="Mastering" onclick="navigate('Mastering')" title="Mastering Rack" class="rail-btn flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:text-white hover:bg-elevated border border-transparent transition">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        </button>
+        <button data-rail="Synth" onclick="navigate('Synth')" title="Piano / Synth Keyboard" class="rail-btn flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:text-white hover:bg-elevated border border-transparent transition">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="4" x2="6" y2="13"/><line x1="10" y1="4" x2="10" y2="20"/><line x1="14" y1="4" x2="14" y2="13"/><line x1="18" y1="4" x2="18" y2="13"/></svg>
+        </button>
+        <button data-rail="Finances" onclick="navigate('Finances')" title="Finances & M-Pesa" class="rail-btn flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:text-white hover:bg-elevated border border-transparent transition">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </button>
+        <button data-rail="Recorder" onclick="navigate('Recorder')" title="Vocal Recorder & Lyrics" class="rail-btn flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:text-white hover:bg-elevated border border-transparent transition">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </button>
+      </div>
+      <div class="flex flex-col items-center gap-3">
+        <div class="flex flex-col gap-1 items-center py-1">
+          <span class="w-3 h-0.5 rounded-full bg-lime-accent"></span>
+          <span class="w-2 h-0.5 rounded-full bg-zinc-500"></span>
+          <span class="w-4 h-0.5 rounded-full bg-rose-500"></span>
+          <span class="w-2.5 h-0.5 rounded-full bg-zinc-400"></span>
+        </div>
+        <span class="text-[9px] font-mono uppercase tracking-[0.22em] text-zinc-600 [writing-mode:vertical-rl] rotate-180 select-none">
+          ACACIA · OPS CONSOLE
+        </span>
+      </div>
+    </aside>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarOverlay" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+    <!-- 2. Main Sidebar -->
+    <aside id="mainSidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 shrink-0 flex flex-col justify-between border-r border-hairline bg-panel px-4 py-4 transition-transform duration-200 -translate-x-full lg:translate-x-0 overflow-y-auto">
+      <div class="space-y-5">
+        <!-- Brand -->
+        <div class="flex items-center justify-between">
+          <button onclick="navigate('Overview')" class="flex items-center gap-2.5 text-left">
+            <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-elevated border border-hairline text-xs font-bold text-lime-accent">M</div>
+            <div>
+              <div class="font-semibold tracking-tight text-white text-sm leading-none">ACACIA MUSIC STUDIO</div>
+              <div class="text-[9px] font-mono text-zinc-500 mt-0.5">v4.8 · NAIROBI HQ</div>
+            </div>
+          </button>
+          <button onclick="toggleMobileSidebar()" class="lg:hidden text-zinc-400 hover:text-white p-1">✕</button>
+        </div>
+
+        <!-- Global SearchField -->
+        <div class="relative">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="globalSearch" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Search studio..." class="w-full rounded-lg border border-hairline bg-obsidian pl-9 pr-10 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-lime-accent/60 focus:outline-none transition" />
+          <span class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-hairline bg-elevated px-1.5 py-0.5 text-[10px] font-mono text-zinc-500">⌘K</span>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="space-y-0.5">
+          <div class="mb-1.5 px-2 text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-500">Console</div>
+          <button data-nav="Overview" onclick="navigate('Overview')" class="nav-item flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium bg-elevated text-white border border-hairline transition">
+            <span class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-lime-accent"></span>Overview</span>
+          </button>
+          <button data-nav="Sessions" onclick="navigate('Sessions')" class="nav-item flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 hover:bg-elevated/60 hover:text-zinc-100 border border-transparent transition">
+            <span class="flex items-center gap-2.5">🎛️ Sessions / DAW</span>
+            <span id="navSessionsCount" class="font-mono text-[11px] text-zinc-500">0</span>
+          </button>
+          <button data-nav="Approvals" onclick="navigate('Approvals')" class="nav-item flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 hover:bg-elevated/60 hover:text-zinc-100 border border-transparent transition">
+            <span class="flex items-center gap-2.5">✅ Approvals</span>
+            <span id="navApprovalsBadge" class="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-lime-accent px-1.5 font-mono text-[10px] font-bold text-black">0</span>
+          </button>
+          <button data-nav="Run History" onclick="navigate('Run History')" class="nav-item flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 hover:bg-elevated/60 hover:text-zinc-100 border border-transparent transition">
+            <span class="flex items-center gap-2.5">📜 Run History</span>
+            <span id="navHistoryCount" class="font-mono text-[11px] text-zinc-500">0</span>
+          </button>
+        </nav>
+
+        <!-- Studio Folders / Submodules -->
+        <nav class="space-y-0.5 pt-1 border-t border-hairline">
+          <div class="mb-1.5 px-2 pt-2 text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-500">Studio Folders</div>
+          <button data-nav="Mastering" onclick="navigate('Mastering')" class="nav-item flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 hover:bg-elevated/60 hover:text-zinc-100 border border-transparent transition">
+            <span class="flex items-center gap-2.5">🎚️ Mastering</span>
+            <span class="font-mono text-[10px] text-lime-accent">LUFS</span>
+          </button>
+          <button data-nav="Synth" onclick="navigate('Synth')" class="nav-item flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 hover:bg-elevated/60 hover:text-zinc-100 border border-transparent transition">
+            <span class="flex items-center gap-2.5">🎹 Piano / Synth</span>
+            <span class="font-mono text-[10px] text-lime-accent">LIVE</span>
+          </button>
+          <button data-nav="Finances" onclick="navigate('Finances')" class="nav-item flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 hover:bg-elevated/60 hover:text-zinc-100 border border-transparent transition">
+            <span class="flex items-center gap-2.5">💰 Finances &amp; M-Pesa</span>
+            <span id="navInvoicesCount" class="font-mono text-[11px] text-zinc-500">0</span>
+          </button>
+          <button data-nav="Booking" onclick="navigate('Booking')" class="nav-item flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 hover:bg-elevated/60 hover:text-zinc-100 border border-transparent transition">
+            <span class="flex items-center gap-2.5">📅 Booking &amp; Calendar</span>
+            <span id="navBookingsCount" class="font-mono text-[11px] text-zinc-500">0</span>
+          </button>
+          <button data-nav="Artists" onclick="navigate('Artists')" class="nav-item flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 hover:bg-elevated/60 hover:text-zinc-100 border border-transparent transition">
+            <span class="flex items-center gap-2.5">🎤 Artists &amp; Splits</span>
+            <span class="font-mono text-[10px] text-zinc-500">100%</span>
+          </button>
+          <button data-nav="Sound Library" onclick="navigate('Sound Library')" class="nav-item flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 hover:bg-elevated/60 hover:text-zinc-100 border border-transparent transition">
+            <span class="flex items-center gap-2.5">🔊 Sound Library</span>
+            <span class="font-mono text-[10px] text-zinc-500">WAV</span>
+          </button>
+          <button data-nav="Gear" onclick="navigate('Gear')" class="nav-item flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 hover:bg-elevated/60 hover:text-zinc-100 border border-transparent transition">
+            <span class="flex items-center gap-2.5">🎙️ Gear &amp; Maintenance</span>
+            <span id="navGearCount" class="font-mono text-[11px] text-zinc-500">0</span>
+          </button>
+          <button data-nav="Recorder" onclick="navigate('Recorder')" class="nav-item flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 hover:bg-elevated/60 hover:text-zinc-100 border border-transparent transition">
+            <span class="flex items-center gap-2.5">🎤 Vocal Booth &amp; Lyrics</span>
+            <span class="font-mono text-[10px] text-lime-accent">REC</span>
+          </button>
+        </nav>
+
+        <!-- Live Telemetry -->
+        <div class="pt-2 border-t border-hairline">
+          <div class="mb-2 px-2 text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-500">Live Engine</div>
+          <div class="space-y-1.5 px-2 text-xs">
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2 text-zinc-300"><span class="h-1.5 w-1.5 rounded-full bg-lime-accent animate-pulse"></span>DSP Active</span><span class="font-mono text-zinc-300">12%</span></div>
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2 text-zinc-300"><span class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>Queue</span><span id="sidebarQueueCount" class="font-mono text-zinc-300">41</span></div>
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2 text-zinc-300"><span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>Retries</span><span class="font-mono text-zinc-300">2</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Profile & Reset -->
+      <div class="mt-4 pt-3 border-t border-hairline space-y-2">
+        <div class="flex items-center gap-2.5 px-1">
+          <div id="sidebarUserInitials" class="flex h-8 w-8 items-center justify-center rounded-full bg-elevated border border-hairline text-xs font-semibold text-lime-accent">DK</div>
+          <div class="min-w-0 flex-1">
+            <div id="sidebarUserName" class="truncate text-xs font-medium text-white">Dana Kim</div>
+            <div id="sidebarUserRole" class="truncate text-[10px] font-mono text-zinc-500">Lead Engineer</div>
+          </div>
+          <button onclick="signOut()" title="Sign Out" class="text-[10px] font-mono text-zinc-500 hover:text-lime-accent transition cursor-pointer">Sign out</button>
+          <button onclick="resetAllData()" title="Reset demo data" class="text-[10px] font-mono text-zinc-600 hover:text-rose-400 transition cursor-pointer">Reset</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 3. Main Content Router -->
+    <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+      <!-- Shared Top Bar -->
+      <header class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar()" class="lg:hidden flex h-9 w-9 items-center justify-center rounded-lg border border-hairline bg-panel text-zinc-200">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="text-2xl font-semibold tracking-tight text-white">Overview</h1>
+            <p id="liveClock" class="text-xs font-mono text-zinc-500 mt-0.5">Loading clock...</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="hidden xl:inline-flex items-center gap-1.5 rounded-full border border-hairline bg-panel px-2.5 py-1 text-[10px] font-mono text-zinc-400">
+            <kbd class="text-lime-accent">Space</kbd> Play · <kbd class="text-lime-accent">⌘K</kbd> Jump · <kbd class="text-lime-accent">Esc</kbd> Close
+          </span>
+          <!-- Undo / Redo / Backup -->
+          <div class="inline-flex items-center rounded-full border border-hairline bg-panel overflow-hidden">
+            <button onclick="undoState()" title="Undo" class="px-2.5 py-2 text-xs text-zinc-300 hover:bg-elevated transition cursor-pointer">↶</button>
+            <button onclick="redoState()" title="Redo" class="px-2.5 py-2 text-xs text-zinc-300 hover:bg-elevated border-l border-hairline transition cursor-pointer">↷</button>
+            <button onclick="exportBackupJSON()" title="Export JSON Backup" class="px-2.5 py-2 text-[11px] font-mono text-zinc-300 hover:bg-elevated border-l border-hairline transition cursor-pointer">↓ JSON</button>
+            <label title="Import JSON Backup" class="px-2.5 py-2 text-[11px] font-mono text-zinc-300 hover:bg-elevated border-l border-hairline transition cursor-pointer">
+              ↑ JSON<input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+          <!-- Font Family Selector (A-Y) -->
+          <div class="relative flex items-center">
+            <select id="fontSelector" onchange="window.applyFont(this.value)" title="Select App Font" class="rounded-full border border-hairline bg-panel px-3 py-2 text-xs font-medium text-zinc-200 focus:border-lime-accent focus:outline-none cursor-pointer max-w-[170px] sm:max-w-[200px]">
+              <optgroup label="A">
+                <option value="'Aptos', 'Inter', sans-serif">Aptos</option>
+                <option value="Arial, Helvetica, sans-serif">Arial</option>
+                <option value="'Arial Black', Gadget, sans-serif">Arial Black</option>
+              </optgroup>
+              <optgroup label="B">
+                <option value="Bahnschrift, 'DIN Alternate', sans-serif">Bahnschrift</option>
+                <option value="Baskerville, 'Baskerville Old Face', Georgia, serif">Baskerville</option>
+                <option value="'Book Antiqua', Palatino, serif">Book Antiqua</option>
+              </optgroup>
+              <optgroup label="C">
+                <option value="Calibri, Candara, sans-serif">Calibri</option>
+                <option value="Cambria, Georgia, serif">Cambria</option>
+                <option value="'Century Gothic', sans-serif">Century Gothic</option>
+              </optgroup>
+              <optgroup label="D">
+                <option value="Dubai, 'Segoe UI', sans-serif">Dubai</option>
+              </optgroup>
+              <optgroup label="E">
+                <option value="Ebrima, 'Segoe UI', sans-serif">Ebrima</option>
+                <option value="Elephant, Georgia, serif">Elephant</option>
+                <option value="'Engravers MT', Georgia, serif">Engravers MT</option>
+              </optgroup>
+              <optgroup label="F">
+                <option value="Forte, cursive">Forte</option>
+                <option value="'Franklin Gothic Medium', 'Franklin Gothic', Arial, sans-serif">Franklin Gothic</option>
+                <option value="'Freestyle Script', cursive">Freestyle Script</option>
+              </optgroup>
+              <optgroup label="G">
+                <option value="Garamond, Georgia, serif">Garamond</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="'Gill Sans MT', 'Gill Sans', sans-serif">Gill Sans MT</option>
+              </optgroup>
+              <optgroup label="H">
+                <option value="Haettenschweiler, Impact, sans-serif">Haettenschweiler</option>
+                <option value="Helvetica, Arial, sans-serif">Helvetica</option>
+                <option value="'High Tower Text', Georgia, serif">High Tower Text</option>
+              </optgroup>
+              <optgroup label="I">
+                <option value="Impact, Charcoal, sans-serif">Impact</option>
+                <option value="'Ink Free', cursive">Ink Free</option>
+                <option value="'Inter', sans-serif" selected>Inter</option>
+              </optgroup>
+              <optgroup label="J">
+                <option value="'Javanese Text', serif">Javanese Text</option>
+                <option value="Jokerman, cursive">Jokerman</option>
+                <option value="'Juice ITC', cursive">Juice ITC</option>
+              </optgroup>
+              <optgroup label="K">
+                <option value="'Kristen ITC', cursive">Kristen ITC</option>
+                <option value="'Kunstler Script', cursive">Kunstler Script</option>
+              </optgroup>
+              <optgroup label="L">
+                <option value="'Lato', sans-serif">Lato</option>
+                <option value="'Lucida Console', Monaco, monospace">Lucida Console</option>
+                <option value="'Lucida Sans', sans-serif">Lucida Sans</option>
+              </optgroup>
+              <optgroup label="M">
+                <option value="'Merriweather', Georgia, serif">Merriweather</option>
+                <option value="'Microsoft Sans Serif', Arial, sans-serif">Microsoft Sans Serif</option>
+                <option value="'Montserrat', sans-serif">Montserrat</option>
+              </optgroup>
+              <optgroup label="N">
+                <option value="'Noto Sans', sans-serif">Noto Sans</option>
+                <option value="'Noto Serif', Georgia, serif">Noto Serif</option>
+                <option value="'Nunito', sans-serif">Nunito</option>
+              </optgroup>
+              <optgroup label="O">
+                <option value="'OCR A Extended', monospace">OCR A Extended</option>
+                <option value="'Old English Text MT', serif">Old English Text MT</option>
+                <option value="'Open Sans', sans-serif">Open Sans</option>
+              </optgroup>
+              <optgroup label="P">
+                <option value="'Palatino Linotype', 'Book Antiqua', Palatino, serif">Palatino Linotype</option>
+                <option value="'Playfair Display', Georgia, serif">Playfair Display</option>
+                <option value="'Poppins', sans-serif">Poppins</option>
+              </optgroup>
+              <optgroup label="Q">
+                <option value="'Quicksand', sans-serif">Quicksand</option>
+              </optgroup>
+              <optgroup label="R">
+                <option value="'Roboto', sans-serif">Roboto</option>
+                <option value="'Roboto Mono', monospace">Roboto Mono</option>
+                <option value="Rockwell, Georgia, serif">Rockwell</option>
+              </optgroup>
+              <optgroup label="S">
+                <option value="'Segoe UI', Tahoma, sans-serif">Segoe UI</option>
+                <option value="Sitka, Georgia, serif">Sitka</option>
+                <option value="Stencil, Impact, sans-serif">Stencil</option>
+              </optgroup>
+              <optgroup label="T">
+                <option value="Tahoma, Geneva, sans-serif">Tahoma</option>
+                <option value="'Times New Roman', Times, serif">Times New Roman</option>
+                <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+              </optgroup>
+              <optgroup label="V">
+                <option value="Verdana, Geneva, sans-serif">Verdana</option>
+                <option value="'Viner Hand ITC', cursive">Viner Hand ITC</option>
+                <option value="Vivaldi, cursive">Vivaldi</option>
+              </optgroup>
+              <optgroup label="W">
+                <option value="'Wide Latin', serif">Wide Latin</option>
+                <option value="Wingdings, sans-serif">Wingdings</option>
+              </optgroup>
+              <optgroup label="Y">
+                <option value="'Yu Gothic', sans-serif">Yu Gothic</option>
+              </optgroup>
+            </select>
+          </div>
+          <!-- Theme Toggle Button -->
+          <button id="themeToggleBtn" onclick="window.toggleTheme()" title="Toggle Light / Dark Mode" class="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-panel hover:bg-elevated px-3.5 py-2 text-xs font-medium text-zinc-200 transition cursor-pointer">
+            <span id="themeIcon">🌙</span>
+            <span id="themeLabel" class="hidden sm:inline">Dark Mode</span>
+          </button>
+          <button onclick="openNewSessionModal()" class="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-lime-accent px-4 py-2 text-xs font-semibold text-black shadow-sm transition cursor-pointer">
+            <span>+</span> New session
+          </button>
+        </div>
+      </header>
+
+      <!-- ================= VIEW 1: OVERVIEW ================= -->
+      <div id="view-Overview" class="studio-view space-y-5">
+        <!-- Timeframe Control + Hero Card -->
+        <section class="rounded-2xl border border-hairline bg-panel p-4 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-medium text-zinc-300" id="chartHeading">Renders today</span>
+              <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono text-zinc-500">
+                <span class="h-1.5 w-1.5 rounded-full bg-white"></span> Success
+                <span class="h-1.5 w-1.5 rounded-full bg-lime-accent ml-2"></span> Peak
+                <span class="h-1.5 w-1.5 rounded-full bg-rose-500 ml-2"></span> Spike
+              </span>
+            </div>
+            <div class="inline-flex rounded-lg border border-hairline bg-obsidian p-0.5">
+              <button data-tf="today" onclick="setTimeframe('today')" class="tf-btn rounded-md px-3 py-1 text-xs font-medium bg-elevated text-white border border-hairline transition">Today</button>
+              <button data-tf="7d" onclick="setTimeframe('7d')" class="tf-btn rounded-md px-3 py-1 text-xs font-medium text-zinc-400 hover:text-white border border-transparent transition">7 days</button>
+              <button data-tf="30d" onclick="setTimeframe('30d')" class="tf-btn rounded-md px-3 py-1 text-xs font-medium text-zinc-400 hover:text-white border border-transparent transition">30 days</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+            <div class="lg:col-span-4 space-y-4">
+              <div>
+                <div id="heroMetric" class="text-6xl sm:text-7xl font-normal tracking-tighter text-white leading-none">340</div>
+                <div class="mt-3 flex flex-wrap items-center gap-2">
+                  <span id="heroBadge" class="inline-flex items-center rounded-full bg-lime-accent px-2.5 py-0.5 text-[11px] font-bold font-mono text-black">+20.4%</span>
+                  <span id="heroCompare" class="text-xs text-zinc-400">vs last Wednesday</span>
+                </div>
+                <p class="mt-2 text-xs text-zinc-500">Total studio minutes &amp; automated stem renders. <span class="text-zinc-300 font-mono">61</span> queued before 24:00.</p>
+              </div>
+              <div class="grid grid-cols-2 gap-4 border-t border-hairline pt-4">
+                <div><div class="text-[11px] text-zinc-500">Success rate</div><div id="statSuccess" class="mt-1 text-base font-mono font-medium text-white">98.4%</div></div>
+                <div><div class="text-[11px] text-zinc-500">Median render</div><div id="statMedian" class="mt-1 text-base font-mono font-medium text-white">4.1s</div></div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8 relative">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono text-rose-400 flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span> 09:40 · 3.1× slower</span>
+                <span class="rounded bg-white px-2 py-0.5 text-[10px] font-mono font-bold text-black">NOW · LIVE</span>
+              </div>
+              <div id="dotChartContainer" class="relative h-44 w-full flex items-end justify-between gap-1 sm:gap-1.5 border-b border-hairline pb-2 px-1"></div>
+              <div class="flex justify-between mt-1.5 text-[10px] font-mono text-zinc-500 px-1">
+                <span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- InsightBar -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-hairline bg-obsidian px-4 py-3">
+            <div class="flex items-start sm:items-center gap-2.5 text-xs text-zinc-300">
+              <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-500/15 text-rose-400 text-[11px]">!</span>
+              <span><strong class="text-white font-medium">Vocal stem render</strong> is <span class="text-lime-accent font-mono">3.1× slower</span> since 09:40. <span id="insightQueueCount">41</span> stems queued behind mastering engine.</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="pauseRetriesBtn" onclick="togglePauseRetries()" class="rounded-full bg-white hover:bg-lime-accent px-3.5 py-1.5 text-[11px] font-semibold text-black transition cursor-pointer">Pause retries · 15 min</button>
+              <button onclick="navigate('Run History')" class="rounded-full border border-hairline bg-elevated px-3 py-1.5 text-[11px] font-medium text-zinc-200 hover:border-zinc-500 transition cursor-pointer">Trace →</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Overview Split Panels -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <!-- Sessions List -->
+          <section class="xl:col-span-8 rounded-2xl border border-hairline bg-panel p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-white">Studio Sessions</h2>
+              <button onclick="navigate('Sessions')" class="text-[11px] text-lime-accent hover:underline">Open DAW →</button>
+            </div>
+            <div class="flex items-center gap-5 border-b border-hairline text-xs">
+              <button data-stab="Active" onclick="setOverviewTab('Active')" class="stab-btn relative pb-2.5 font-medium text-white">Active <span id="stabActive" class="ml-1 font-mono text-zinc-500">0</span><span class="stab-ind absolute bottom-0 left-0 right-0 h-0.5 bg-lime-accent rounded-full"></span></button>
+              <button data-stab="Paused" onclick="setOverviewTab('Paused')" class="stab-btn relative pb-2.5 font-medium text-zinc-500 hover:text-zinc-200">Paused <span id="stabPaused" class="ml-1 font-mono text-zinc-600">0</span><span class="stab-ind hidden absolute bottom-0 left-0 right-0 h-0.5 bg-lime-accent rounded-full"></span></button>
+              <button data-stab="Drafts" onclick="setOverviewTab('Drafts')" class="stab-btn relative pb-2.5 font-medium text-zinc-500 hover:text-zinc-200">Drafts <span id="stabDrafts" class="ml-1 font-mono text-zinc-600">0</span><span class="stab-ind hidden absolute bottom-0 left-0 right-0 h-0.5 bg-lime-accent rounded-full"></span></button>
+            </div>
+            <div id="overviewSessionsList" class="divide-y divide-hairline"></div>
+          </section>
+
+          <!-- Approvals Preview -->
+          <section class="xl:col-span-4 rounded-2xl border border-hairline bg-panel p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <h2 class="text-sm font-semibold text-white">Approvals</h2>
+                  <span id="overviewApprovalBadge" class="rounded-full bg-lime-accent px-2 py-0.5 text-[10px] font-mono font-bold text-black">0</span>
+                </div>
+                <button onclick="navigate('Approvals')" class="text-[11px] text-zinc-400 hover:text-lime-accent transition">Open queue →</button>
+              </div>
+              <div id="overviewApprovalsList" class="space-y-3"></div>
+            </div>
+            <div class="flex items-center justify-between border-t border-hairline pt-3 text-[11px] font-mono text-zinc-500">
+              <span>Avg wait 14 min</span>
+              <span>Synced to localStorage</span>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ================= VIEW 2: SESSIONS (DAW / SEQUENCER + MIXER) ================= -->
+      <div id="view-Sessions" class="studio-view hidden space-y-5">
+        <!-- Transport Controls -->
+        <section class="rounded-2xl border border-hairline bg-panel p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <button onclick="toggleSequencer()" id="seqPlayBtn" class="inline-flex items-center gap-2 rounded-full bg-lime-accent hover:bg-white px-5 py-2 text-xs font-bold text-black transition cursor-pointer">
+                <span id="seqPlayLabel">▶ Play Beat</span>
+              </button>
+              <div class="flex items-center gap-2 rounded-lg border border-hairline bg-obsidian px-3 py-1.5">
+                <span class="text-[10px] font-mono text-zinc-500">BPM</span>
+                <input id="bpmSlider" type="range" min="60" max="180" value="124" oninput="setBpm(this.value)" class="studio-slider w-24" />
+                <span id="bpmValue" class="text-xs font-mono font-bold text-lime-accent w-8 text-right">124</span>
+              </div>
+              <button onclick="randomizePattern()" class="rounded-lg border border-hairline bg-elevated hover:border-lime-accent/50 px-3 py-1.5 text-xs font-medium text-zinc-200 transition cursor-pointer">🎲 Randomize</button>
+              <button onclick="clearPattern()" class="rounded-lg border border-hairline bg-elevated hover:border-rose-500/50 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:text-rose-400 transition cursor-pointer">Clear</button>
+            </div>
+            <button onclick="saveCurrentBeatAsSession()" class="rounded-full border border-lime-accent/50 bg-lime-accent/10 hover:bg-lime-accent hover:text-black px-4 py-1.5 text-xs font-semibold text-lime-accent transition cursor-pointer">💾 Save to Sessions</button>
+          </div>
+
+          <!-- 16-Step Drum Sequencer Grid -->
+          <div class="overflow-x-auto pb-2">
+            <div id="sequencerGrid" class="min-w-[700px] space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- Multi-track Mixer Console -->
+        <section class="rounded-2xl border border-hairline bg-panel p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Multi-Track Mixer Console</h2>
+              <p class="text-[11px] font-mono text-zinc-500">Live Web Audio faders, Mute/Solo, Pan &amp; animated VU meters</p>
+            </div>
+            <span class="rounded-full border border-hairline bg-obsidian px-2.5 py-1 text-[10px] font-mono text-lime-accent">MASTER BUS · 0.0 dB</span>
+          </div>
+          <div id="mixerConsole" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+        </section>
+      </div>
+
+      <!-- ================= VIEW 3: APPROVALS ================= -->
+      <div id="view-Approvals" class="studio-view hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex rounded-lg border border-hairline bg-panel p-0.5 text-xs">
+            <button data-af="Pending" onclick="setApprovalFilter('Pending')" class="af-btn rounded-md px-3 py-1.5 font-medium bg-elevated text-white border border-hairline">Pending</button>
+            <button data-af="Approved" onclick="setApprovalFilter('Approved')" class="af-btn rounded-md px-3 py-1.5 font-medium text-zinc-400 border border-transparent">Approved</button>
+            <button data-af="Declined" onclick="setApprovalFilter('Declined')" class="af-btn rounded-md px-3 py-1.5 font-medium text-zinc-400 border border-transparent">Declined</button>
+            <button data-af="All" onclick="setApprovalFilter('All')" class="af-btn rounded-md px-3 py-1.5 font-medium text-zinc-400 border border-transparent">All</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="batchApproveAll()" class="rounded-full bg-lime-accent hover:bg-white px-4 py-1.5 text-xs font-semibold text-black transition cursor-pointer">Batch Approve Pending</button>
+            <button onclick="openNewApprovalModal()" class="rounded-full border border-hairline bg-elevated hover:border-zinc-500 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition cursor-pointer">+ New Request</button>
+          </div>
+        </div>
+        <div id="approvalsFullList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- ================= VIEW 4: RUN HISTORY ================= -->
+      <div id="view-Run History" class="studio-view hidden space-y-4">
+        <section class="rounded-2xl border border-hairline bg-panel p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Export &amp; Render Log</h2>
+              <p class="text-[11px] font-mono text-zinc-500">All mixdowns, stem renders, and mastering exports</p>
+            </div>
+            <button onclick="exportHistoryCSV()" class="rounded-full bg-white hover:bg-lime-accent px-4 py-1.5 text-xs font-semibold text-black transition cursor-pointer">↓ Download Report (CSV)</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-hairline text-[10px] font-mono uppercase tracking-wider text-zinc-500">
+                <tr>
+                  <th class="py-2.5 pr-4">Job / Track</th>
+                  <th class="py-2.5 pr-4">Format</th>
+                  <th class="py-2.5 pr-4">Duration</th>
+                  <th class="py-2.5 pr-4">Status</th>
+                  <th class="py-2.5 pr-4">Timestamp</th>
+                  <th class="py-2.5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody" class="divide-y divide-hairline"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= VIEW 5: MASTERING RACK ================= -->
+      <div id="view-Mastering" class="studio-view hidden space-y-5">
+        <section class="rounded-2xl border border-hairline bg-panel p-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Mastering Rack &amp; Loudness Console</h2>
+              <p class="text-[11px] font-mono text-zinc-500">Target LUFS calibration, EQ/Compressor/Limiter chain</p>
+            </div>
+            <select id="masterPreset" onchange="setMasterPreset(this.value)" class="rounded-lg border border-hairline bg-obsidian px-3 py-1.5 text-xs font-mono text-lime-accent focus:outline-none">
+              <option value="-14">Streaming (-14.0 LUFS)</option>
+              <option value="-8">Club / EDM (-8.0 LUFS)</option>
+              <option value="-16">Vinyl Master (-16.0 LUFS)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="masteringChainCards">
+            <!-- Rendered by JS -->
+          </div>
+
+          <div class="rounded-xl border border-hairline bg-obsidian p-4 space-y-3">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="text-zinc-400">INTEGRATED LOUDNESS METER</span>
+              <span id="lufsReadout" class="text-lime-accent font-bold">-14.0 LUFS · True Peak -1.0 dBTP</span>
+            </div>
+            <div class="h-4 w-full rounded-full bg-elevated overflow-hidden border border-hairline flex">
+              <div id="lufsBar" class="h-full bg-gradient-to-r from-emerald-500 via-lime-accent to-rose-500 transition-all duration-300" style="width: 72%"></div>
+            </div>
+            <div class="flex justify-end pt-2">
+              <button onclick="renderMaster()" class="rounded-full bg-lime-accent hover:bg-white px-5 py-2 text-xs font-bold text-black transition cursor-pointer">⚡ Render Master WAV</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= VIEW 6: BOOKING & CALENDAR ================= -->
+      <div id="view-Booking" class="studio-view hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <section class="lg:col-span-4 rounded-2xl border border-hairline bg-panel p-5 space-y-4">
+            <h2 class="text-sm font-semibold text-white">+ New Studio Booking</h2>
+            <form onsubmit="addBooking(event)" class="space-y-3 text-xs">
+              <div><label class="text-zinc-400 block mb-1">Client / Artist</label><input id="bkClient" required type="text" placeholder="e.g. Nyashinski" class="w-full rounded-lg border border-hairline bg-obsidian px-3 py-2 text-white focus:border-lime-accent focus:outline-none" /></div>
+              <div><label class="text-zinc-400 block mb-1">Room</label><select id="bkRoom" class="w-full rounded-lg border border-hairline bg-obsidian px-3 py-2 text-white"><option>Room A (SSL Suite)</option><option>Room B (Beat Lab)</option><option>Vocal Booth (U87)</option></select></div>
+              <div class="grid grid-cols-2 gap-2">
+                <div><label class="text-zinc-400 block mb-1">Date</label><input id="bkDate" required type="date" class="w-full rounded-lg border border-hairline bg-obsidian px-3 py-2 text-white" /></div>
+                <div><label class="text-zinc-400 block mb-1">Hours</label><input id="bkHours" required type="number" min="1" max="12" value="3" class="w-full rounded-lg border border-hairline bg-obsidian px-3 py-2 text-white font-mono" /></div>
+              </div>
+              <div><label class="text-zinc-400 block mb-1">Payment Method</label><select id="bkPayment" class="w-full rounded-lg border border-hairline bg-obsidian px-3 py-2 text-white"><option>M-Pesa (Paid)</option><option>M-Pesa (Pending)</option><option>Card (Paid)</option></select></div>
+              <button type="submit" class="w-full rounded-full bg-lime-accent hover:bg-white py-2 font-bold text-black transition cursor-pointer">Confirm Booking (KSh 3,500/hr)</button>
+            </form>
+          </section>
+          <section class="lg:col-span-8 rounded-2xl border border-hairline bg-panel p-5 space-y-4">
+            <h2 class="text-sm font-semibold text-white">Upcoming Studio Schedule</h2>
+            <div id="bookingsList" class="space-y-2.5"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ================= VIEW 7: ARTISTS & ROYALTY SPLITS ================= -->
+      <div id="view-Artists" class="studio-view hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <section class="lg:col-span-7 rounded-2xl border border-hairline bg-panel p-5 space-y-4">
+            <h2 class="text-sm font-semibold text-white">Studio Artists &amp; Clients</h2>
+            <div id="artistsList" class="space-y-2.5"></div>
+          </section>
+          <section class="lg:col-span-5 rounded-2xl border border-hairline bg-panel p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-white">Royalty Split Calculator</h2>
+              <span id="splitTotalBadge" class="rounded-full bg-lime-accent px-2.5 py-0.5 text-[10px] font-mono font-bold text-black">Total: 100%</span>
+            </div>
+            <div id="splitSliders" class="space-y-3 text-xs"></div>
+            <p class="text-[11px] font-mono text-zinc-500">Adjust splits so total equals exactly 100% before contract export.</p>
+          </section>
+        </div>
+      </div>
+
+      <!-- ================= VIEW 8: SOUND LIBRARY ================= -->
+      <div id="view-Sound Library" class="studio-view hidden space-y-4">
+        <section class="rounded-2xl border border-hairline bg-panel p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Sound Library &amp; One-Shot Previews</h2>
+              <p class="text-[11px] font-mono text-zinc-500">Click any pad to trigger real Web Audio API synthesis</p>
+            </div>
+          </div>
+          <div id="soundLibraryGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+        </section>
+      </div>
+
+      <!-- ================= VIEW 9: GEAR & MAINTENANCE ================= -->
+      <div id="view-Gear" class="studio-view hidden space-y-4">
+        <section class="rounded-2xl border border-hairline bg-panel p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-white">Gear &amp; Maintenance Inventory</h2>
+            <span class="text-[11px] font-mono text-zinc-500">Click status pill to cycle</span>
+          </div>
+          <div id="gearList" class="divide-y divide-hairline"></div>
+        </section>
+      </div>
+
+      <!-- ================= VIEW 10: PIANO / SYNTH KEYBOARD ================= -->
+      <div id="view-Synth" class="studio-view hidden space-y-5">
+        <section class="rounded-2xl border border-hairline bg-panel p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Live Polyphonic Synth Keyboard (C3–B4)</h2>
+              <p class="text-[11px] font-mono text-zinc-500">Play with mouse/touch or keyboard keys: A W S E D F T G Y H U J K</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="synthRecordBtn" onclick="toggleSynthRecord()" class="rounded-full border border-hairline bg-elevated hover:border-rose-500 px-3.5 py-1.5 text-xs font-semibold text-zinc-200 transition cursor-pointer">● Record to Pattern</button>
+              <button onclick="openCommandPalette()" class="rounded-full border border-hairline bg-obsidian px-3 py-1.5 text-[11px] font-mono text-zinc-400 hover:text-white transition cursor-pointer">⌘K Commands</button>
+            </div>
+          </div>
+
+          <!-- Synth Controls -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl border border-hairline bg-obsidian p-3.5 text-xs">
+            <div>
+              <label class="block text-[10px] font-mono text-zinc-500 mb-1">WAVEFORM</label>
+              <select id="synthWave" onchange="synthSettings.wave = this.value" class="w-full rounded-lg border border-hairline bg-panel px-2.5 py-1.5 text-xs font-mono text-white">
+                <option value="sawtooth">Sawtooth</option>
+                <option value="triangle">Triangle</option>
+                <option value="sine">Sine</option>
+                <option value="square">Square</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] font-mono text-zinc-500 mb-1"><span>ATTACK</span><span id="attackVal">0.02s</span></div>
+              <input type="range" min="1" max="60" value="2" oninput="synthSettings.attack = this.value/100; document.getElementById('attackVal').textContent = (this.value/100).toFixed(2)+'s'" class="studio-slider w-full mt-1.5" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] font-mono text-zinc-500 mb-1"><span>RELEASE</span><span id="releaseVal">0.35s</span></div>
+              <input type="range" min="5" max="150" value="35" oninput="synthSettings.release = this.value/100; document.getElementById('releaseVal').textContent = (this.value/100).toFixed(2)+'s'" class="studio-slider w-full mt-1.5" />
+            </div>
+            <div class="flex items-end">
+              <button id="reverbToggleBtn" onclick="toggleSynthReverb()" class="w-full rounded-lg border border-lime-accent/50 bg-lime-accent/15 px-3 py-1.5 text-xs font-mono font-bold text-lime-accent cursor-pointer">REVERB: ON</button>
+            </div>
+          </div>
+
+          <!-- 2-Octave Keyboard -->
+          <div class="overflow-x-auto pb-2">
+            <div id="pianoKeyboard" class="relative flex min-w-[680px] h-44 select-none rounded-xl overflow-hidden border border-hairline bg-obsidian p-2 gap-0.5"></div>
+          </div>
+        </section>
+
+        <!-- Master Visualizer Canvas inside Synth Deck -->
+        <section class="rounded-2xl border border-hairline bg-panel p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white">Real-Time Master Audio Visualizer</span>
+            <span class="text-[10px] font-mono text-lime-accent">AnalyserNode · Spectrum + Waveform</span>
+          </div>
+          <div class="rounded-xl border border-hairline bg-obsidian overflow-hidden h-36 w-full">
+            <canvas id="visualizerCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= VIEW 11: FINANCES & M-PESA INVOICING ================= -->
+      <div id="view-Finances" class="studio-view hidden space-y-5">
+        <!-- Financial KPIs -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="rounded-2xl border border-hairline bg-panel p-4">
+            <div class="text-[10px] font-mono text-zinc-500 uppercase">Total Revenue</div>
+            <div id="finRevenue" class="text-xl font-bold font-mono text-white mt-1">KSh 0</div>
+          </div>
+          <div class="rounded-2xl border border-hairline bg-panel p-4">
+            <div class="text-[10px] font-mono text-zinc-500 uppercase">Pending Invoices</div>
+            <div id="finPending" class="text-xl font-bold font-mono text-amber-400 mt-1">KSh 0</div>
+          </div>
+          <div class="rounded-2xl border border-hairline bg-panel p-4">
+            <div class="text-[10px] font-mono text-zinc-500 uppercase">Studio Expenses</div>
+            <div id="finExpenses" class="text-xl font-bold font-mono text-rose-400 mt-1">KSh 0</div>
+          </div>
+          <div class="rounded-2xl border border-hairline bg-panel p-4">
+            <div class="text-[10px] font-mono text-zinc-500 uppercase">Net Profit</div>
+            <div id="finNet" class="text-xl font-bold font-mono text-lime-accent mt-1">KSh 0</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Create Invoice Form -->
+          <section class="lg:col-span-4 rounded-2xl border border-hairline bg-panel p-5 space-y-4">
+            <h2 class="text-sm font-semibold text-white">+ New M-Pesa Invoice</h2>
+            <form onsubmit="addInvoice(event)" class="space-y-3 text-xs">
+              <div><label class="text-zinc-400 block mb-1">Client / Artist</label><input id="invClient" required type="text" placeholder="e.g. Zuri Wave" class="w-full rounded-lg border border-hairline bg-obsidian px-3 py-2 text-white focus:border-lime-accent focus:outline-none" /></div>
+              <div><label class="text-zinc-400 block mb-1">Service</label><input id="invService" required type="text" placeholder="e.g. Mixing & Mastering" class="w-full rounded-lg border border-hairline bg-obsidian px-3 py-2 text-white focus:border-lime-accent focus:outline-none" /></div>
+              <div class="grid grid-cols-2 gap-2">
+                <div><label class="text-zinc-400 block mb-1">Amount (KSh)</label><input id="invAmount" required type="number" min="100" value="5000" class="w-full rounded-lg border border-hairline bg-obsidian px-3 py-2 text-white font-mono" /></div>
+                <div><label class="text-zinc-400 block mb-1">Status</label><select id="invStatus" class="w-full rounded-lg border border-hairline bg-obsidian px-3 py-2 text-white"><option>Pending</option><option>Paid</option></select></div>
+              </div>
+              <div><label class="text-zinc-400 block mb-1">M-Pesa Code (optional)</label><input id="invCode" type="text" placeholder="e.g. SK20X72MPA" class="w-full rounded-lg border border-hairline bg-obsidian px-3 py-2 text-white font-mono uppercase focus:border-lime-accent focus:outline-none" /></div>
+              <button type="submit" class="w-full rounded-full bg-lime-accent hover:bg-white py-2 font-bold text-black transition cursor-pointer">Add Invoice</button>
+            </form>
+          </section>
+
+          <!-- Invoices Ledger Table -->
+          <section class="lg:col-span-8 rounded-2xl border border-hairline bg-panel p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold text-white">Invoice Ledger &amp; M-Pesa Receipts</h2>
+              <button onclick="exportFinancesCSV()" class="rounded-full border border-hairline bg-elevated hover:border-lime-accent px-3 py-1 text-[11px] font-mono text-zinc-200 cursor-pointer">↓ Export CSV</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-hairline text-[10px] font-mono uppercase tracking-wider text-zinc-500">
+                  <tr>
+                    <th class="py-2 pr-3">Client</th>
+                    <th class="py-2 pr-3">Service</th>
+                    <th class="py-2 pr-3">M-Pesa Code</th>
+                    <th class="py-2 pr-3">Amount</th>
+                    <th class="py-2 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="invoicesTableBody" class="divide-y divide-hairline"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ================= VIEW 12: VOCAL RECORDER & LYRICS PAD ================= -->
+      <div id="view-Recorder" class="studio-view hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Mic Recorder -->
+          <section class="lg:col-span-5 rounded-2xl border border-hairline bg-panel p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-semibold text-white">Vocal Recorder / Voice Memo</h2>
+                <p class="text-[11px] font-mono text-zinc-500">Capture live mic takes via MediaRecorder API</p>
+              </div>
+              <span id="recTimer" class="font-mono text-xs font-bold text-rose-400">00:00</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="recStartBtn" onclick="startVocalRecording()" class="flex-1 rounded-full bg-rose-500 hover:bg-rose-400 py-2.5 px-4 text-xs font-bold text-white transition cursor-pointer">● Start Recording</button>
+              <button id="recStopBtn" onclick="stopVocalRecording()" disabled class="flex-1 rounded-full border border-hairline bg-elevated py-2.5 px-4 text-xs font-semibold text-zinc-400 disabled:opacity-40 cursor-pointer">■ Stop</button>
+            </div>
+            <div id="recordingsList" class="space-y-2.5 max-h-64 overflow-y-auto pt-2 border-t border-hairline">
+              <div class="text-xs text-zinc-500 text-center py-4">No vocal takes recorded in this session yet.</div>
+            </div>
+          </section>
+
+          <!-- Studio Notes & Lyrics Pad -->
+          <section class="lg:col-span-7 rounded-2xl border border-hairline bg-panel p-5 space-y-3 flex flex-col">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-semibold text-white">Lyrics &amp; Session Notes Pad</h2>
+                <p class="text-[11px] font-mono text-zinc-500">Autosaves automatically to localStorage</p>
+              </div>
+              <button onclick="copyLyricsToClipboard()" class="rounded-full border border-hairline bg-elevated hover:border-lime-accent px-3 py-1 text-[11px] font-mono text-zinc-200 cursor-pointer">Copy</button>
+            </div>
+            <textarea id="lyricsPad" oninput="saveLyrics(this.value)" placeholder="[Verse 1]&#10;Write your lyrics, chord progressions, or mix notes here..." class="flex-1 min-h-[240px] w-full rounded-xl border border-hairline bg-obsidian p-4 text-sm text-white placeholder:text-zinc-500 focus:border-lime-accent focus:outline-none resize-y leading-relaxed"></textarea>
+          </section>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Persistent Bottom Audio Playbar -->
+  <footer class="fixed bottom-0 left-0 right-0 z-40 border-t border-hairline bg-obsidian/95 backdrop-blur-md px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <button onclick="toggleSequencer()" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-lime-accent text-black hover:scale-105 transition cursor-pointer">
+        <span id="footerPlayIcon" class="text-xs font-bold ml-0.5">▶</span>
+      </button>
+      <div class="min-w-0">
+        <div id="footerTrackTitle" class="truncate text-xs font-semibold text-white">Acacia Beat Session</div>
+        <div id="footerTrackMeta" class="truncate text-[10px] font-mono text-zinc-500">16-Step Synth · <span id="footerBpm">124</span> BPM</div>
+      </div>
+    </div>
+    <div class="hidden md:flex flex-1 max-w-md items-center gap-3">
+      <span id="footerStepText" class="text-[10px] font-mono text-zinc-500 w-12 text-right">STEP 01</span>
+      <div class="relative flex-1 h-1.5 rounded-full bg-elevated overflow-hidden border border-hairline">
+        <div id="footerProgressBar" class="h-full w-0 bg-lime-accent transition-all duration-100"></div>
+      </div>
+      <span class="text-[10px] font-mono text-zinc-500 w-8">16/16</span>
+    </div>
+    <canvas id="miniVisualizer" width="90" height="24" class="hidden sm:block rounded border border-hairline bg-panel"></canvas>
+    <div class="flex items-center gap-2.5 shrink-0">
+      <span class="hidden sm:inline text-[10px] font-mono text-zinc-500">VOL</span>
+      <input type="range" min="0" max="100" value="80" oninput="setMasterVolume(this.value)" class="studio-slider w-20" />
+    </div>
+  </footer>
+
+  <!-- New Session Modal -->
+  <div id="newSessionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl border border-hairline bg-panel p-6 space-y-4">
+      <div class="flex items-center justify-between"><h3 class="text-base font-semibold text-white">New Studio Session</h3><button onclick="closeModals()" class="text-zinc-500 hover:text-white">✕</button></div>
+      <form onsubmit="createSession(event)" class="space-y-3 text-xs">
+        <div><label class="block text-zinc-400 mb-1">Track Title</label><input id="nsTitle" required type="text" placeholder="e.g. Nairobi Nights Beat" class="w-full rounded-lg border border-hairline bg-obsidian px-3 py-2 text-white focus:border-lime-accent focus:outline-none" /></div>
+        <div><label class="block text-zinc-400 mb-1">DAW / Chain</label><input id="nsChain" required type="text" placeholder="e.g. Ableton · FabFilter Pro-Q" class="w-full rounded-lg border border-hairline bg-obsidian px-3 py-2 text-white focus:border-lime-accent focus:outline-none" /></div>
+        <div><label class="block text-zinc-400 mb-1">Status Tab</label><select id="nsTab" class="w-full rounded-lg border border-hairline bg-obsidian px-3 py-2 text-white"><option>Active</option><option>Paused</option><option>Drafts</option></select></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModals()" class="rounded-full border border-hairline bg-elevated px-4 py-2 text-zinc-300">Cancel</button>
+          <button type="submit" class="rounded-full bg-lime-accent px-5 py-2 font-bold text-black">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- New Approval Modal -->
+  <div id="newApprovalModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl border border-hairline bg-panel p-6 space-y-4">
+      <div class="flex items-center justify-between"><h3 class="text-base font-semibold text-white">New Approval Request</h3><button onclick="closeModals()" class="text-zinc-500 hover:text-white">✕</button></div>
+      <form onsubmit="createApproval(event)" class="space-y-3 text-xs">
+        <div><label class="block text-zinc-400 mb-1">Request Title</label><input id="naTitle" required type="text" placeholder="e.g. Approve Master v4" class="w-full rounded-lg border border-hairline bg-obsidian px-3 py-2 text-white focus:border-lime-accent focus:outline-none" /></div>
+        <div><label class="block text-zinc-400 mb-1">Details / Requested by</label><input id="naMeta" required type="text" placeholder="e.g. Mastering · Leo Park" class="w-full rounded-lg border border-hairline bg-obsidian px-3 py-2 text-white focus:border-lime-accent focus:outline-none" /></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModals()" class="rounded-full border border-hairline bg-elevated px-4 py-2 text-zinc-300">Cancel</button>
+          <button type="submit" class="rounded-full bg-lime-accent px-5 py-2 font-bold text-black">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Command Palette (Ctrl+K / Cmd+K) -->
+  <div id="commandPalette" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/70 backdrop-blur-xs pt-20 p-4" onclick="if(event.target===this) closeModals()">
+    <div class="w-full max-w-lg rounded-2xl border border-hairline bg-panel shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-2 border-b border-hairline px-4 py-3">
+        <span class="text-xs font-mono text-lime-accent">⌘K</span>
+        <input id="cmdInput" type="text" oninput="renderCommandList(this.value)" placeholder="Jump to module or run action..." class="flex-1 bg-transparent text-sm text-white placeholder:text-zinc-500 focus:outline-none" />
+        <button onclick="closeModals()" class="text-xs font-mono text-zinc-500 hover:text-white">ESC</button>
+      </div>
+      <div id="cmdList" class="max-h-72 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
