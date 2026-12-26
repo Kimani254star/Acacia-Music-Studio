@@ -1037,7 +1037,7 @@ initAppearance();
 renderAll();
 
 /* ======================================================
-   SUPABASE: shared project with Acacia Rides & Food.
+   SUPABASE: the one shared Acacia project (same as all the other apps).
    Public client values only; never put a service-role key here.
    Tables are prefixed mst_ so they never collide with other apps.
 ====================================================== */
